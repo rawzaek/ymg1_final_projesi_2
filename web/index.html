@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL Injection Tespiti</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <header class="ust">
+    <div class="ust-ic">
+      <strong class="marka">SQL Injection Tespiti</strong>
+      <nav aria-label="Ekranlar">
+        <a href="#girdi">Sorgu girişi</a>
+        <a href="#sonuc">Sonuç</a>
+        <a href="#modeller">Modeller</a>
+        <a href="#gecmis">Geçmiş</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 4.1 Girdi analiz ekranı -->
+    <section id="ekran-girdi" class="ekran">
+      <h1>Sorguyu yaz, saldırı mı öğren</h1>
+      <p class="alt">Yazarken hızlı kontrol çalışır. Kesin sonuç için sorguyu analiz et.</p>
+
+      <form id="form">
+        <div id="kutu" class="kutu" data-durum="bos">
+          <label for="sorgu">Sorgu veya form girdisi</label>
+          <textarea id="sorgu" rows="6" maxlength="5000" spellcheck="false" autocomplete="off"
+                    placeholder="Örneğin: ' OR '1'='1"></textarea>
+          <div class="durum" role="status" aria-live="polite">
+            <span id="durum-ikon" class="ikon" aria-hidden="true"></span>
+            <span id="durum-yazi"></span>
+          </div>
+        </div>
+        <div class="satir">
+          <button type="submit" id="analiz-dugme" class="ana">Analiz et</button>
+          <span id="form-hata" class="hata" role="alert"></span>
+        </div>
+      </form>
+
+      <h2>Denemek için örnekler</h2>
+      <div id="ornekler" class="ornekler"></div>
+    </section>
+
+    <!-- 4.2 Analiz sonuç ekranı -->
+    <section id="ekran-sonuc" class="ekran" hidden>
+      <div id="sonuc-bos" class="bos">
+        <h1>Henüz sonuç yok</h1>
+        <p>Bir sorgu analiz ettiğinde sonucu burada göreceksin.</p>
+        <a class="dugme ana" href="#girdi">Sorgu gir</a>
+      </div>
+      <div id="sonuc-dolu" hidden>
+        <div id="karar" class="karar">
+          <h1 id="karar-baslik"></h1>
+          <p id="karar-alt"></p>
+        </div>
+
+        <h2>Risk puanı</h2>
+        <div class="olcek" aria-hidden="true">
+          <span id="olcek-isaret"></span>
+          <div class="bantlar">
+            <i style="flex:20" class="b0"></i><i style="flex:30" class="b1"></i><i style="flex:30" class="b2"></i><i style="flex:15" class="b3"></i><i style="flex:5" class="b4"></i>
+          </div>
+          <div class="cizgiler"><b style="left:0">0</b><b style="left:20%">0,20</b><b style="left:50%">0,50</b><b style="left:80%">0,80</b><b style="left:95%">0,95</b></div>
+        </div>
+
+        <dl class="olculer">
+          <div><dt>Güven</dt><dd id="o-guven"></dd></div>
+          <div><dt>Tehlike seviyesi</dt><dd id="o-seviye"></dd></div>
+          <div><dt>Risk puanı</dt><dd id="o-risk"></dd></div>
+          <div><dt>Modelin saldırı olasılığı</dt><dd id="o-model"></dd></div>
+          <div><dt>Kararı belirleyen</dt><dd id="o-kaynak"></dd></div>
+        </dl>
+
+        <h2>İncelenen sorgu</h2>
+        <pre id="s-sorgu" class="sorgu"></pre>
+
+        <h2>Şüpheli unsurlar</h2>
+        <ul id="unsurlar" class="unsurlar"></ul>
+        <div id="etkili-alan">
+          <h2>Modeli en çok etkileyen parçalar</h2>
+          <p id="etkili" class="parcalar"></p>
+        </div>
+        <a class="dugme ana" href="#girdi">Yeni sorgu</a>
+      </div>
+    </section>
+
+    <!-- 4.3 Model performans paneli -->
+    <section id="ekran-modeller" class="ekran" hidden>
+      <h1>Model karşılaştırması</h1>
+      <p id="model-alt" class="alt"></p>
+      <div class="secilen">
+        <h2 id="secilen-ad"></h2>
+        <p id="secilen-neden"></p>
+      </div>
+      <h2>Test F1 puanı</h2>
+      <div id="grafik-f1" class="grafik"></div>
+      <h2>Testte yapılan hatalar</h2>
+      <p class="aciklama"><span class="kare alarm"></span>Yanlış alarm (normal sorguya saldırı dedi)
+        <span class="kare kacan"></span>Kaçan saldırı</p>
+      <div id="grafik-hata" class="grafik"></div>
+      <h2>Bütün metrikler</h2>
+      <div class="tablo-kap"><table id="model-tablo"></table></div>
+    </section>
+
+    <!-- 4.4 Analiz geçmişi -->
+    <section id="ekran-gecmis" class="ekran" hidden>
+      <h1>Analiz geçmişi</h1>
+      <div class="arac">
+        <label>Sorgularda ara <input type="search" id="ara"></label>
+        <label>Sonuç
+          <select id="suzgec">
+            <option value="tumu">Tümü</option>
+            <option value="saldiri">Saldırı</option>
+            <option value="normal">Normal</option>
+          </select>
+        </label>
+        <button type="button" id="temizle" class="tehlike">Geçmişi temizle</button>
+      </div>
+      <p id="gecmis-sayi" class="alt" role="status"></p>
+      <div class="tablo-kap"><table id="gecmis-tablo"></table></div>
+    </section>
+  </main>
+
+  <dialog id="onay">
+    <h2>Geçmiş silinsin mi?</h2>
+    <p>Bütün kayıtlar kalıcı olarak silinir.</p>
+    <form method="dialog" class="satir">
+      <button value="vazgec">Vazgeç</button>
+      <button value="sil" class="tehlike">Geçmişi sil</button>
+    </form>
+  </dialog>
+  <script src="uygulama.js"></script>
+</body>
+</html>
